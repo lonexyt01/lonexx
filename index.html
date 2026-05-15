@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LONEX GAMES | Development</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@300;400;500;700&display=swap');
+
+:root{
+--p:#00ff88;
+--bg:#030712;
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+cursor:none;
+scroll-behavior:smooth;
+}
+
+body{
+background:var(--bg);
+color:white;
+font-family:Inter,sans-serif;
+overflow-x:hidden;
+}
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+z-index:-2;
+}
+
+#progress{
+position:fixed;
+top:0;
+left:0;
+height:3px;
+width:0%;
+background:#00ff88;
+z-index:999999;
+box-shadow:0 0 20px #00ff88;
+}
+
+.aurora{
+position:fixed;
+inset:0;
+background:
+radial-gradient(circle at 20% 20%, rgba(0,255,136,.15), transparent 30%),
+radial-gradient(circle at 80% 30%, rgba(0,200,255,.12), transparent 30%),
+radial-gradient(circle at 50% 80%, rgba(140,0,255,.12), transparent 30%);
+filter:blur(60px);
+animation:aurora 12s infinite alternate;
+z-index:-3;
+}
+
+@keyframes aurora{
+0%{transform:scale(1) rotate(0deg);}
+100%{transform:scale(1.2) rotate(15deg);}
+}
+
+.bg-grid{
+position:fixed;
+inset:0;
+background:
+linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+background-size:40px 40px;
+z-index:-1;
+}
+
+.orbit{
+font-family:Orbitron,sans-serif;
+}
+
+.glass{
+background:rgba(255,255,255,.04);
+backdrop-filter:blur(14px);
+border:1px solid rgba(255,255,255,.08);
+}
+
+.glow{
+box-shadow:0 0 30px rgba(0,255,136,.2);
+}
+
+.btn-main{
+padding:16px 42px;
+border:1px solid var(--p);
+color:var(--p);
+font-weight:bold;
+letter-spacing:2px;
+position:relative;
+overflow:hidden;
+transition:.4s;
+}
+
+.btn-main::before{
+content:'';
+position:absolute;
+inset:0;
+background:var(--p);
+transform:translateX(-100%);
+transition:.4s;
+z-index:-1;
+}
+
+.btn-main:hover::before{
+transform:translateX(0%);
+}
+
+.btn-main:hover{
+color:black;
+box-shadow:0 0 40px var(--p);
+transform:translateY(-5px);
+}
+
+.card{
+transition:.4s;
+transform-style:preserve-3d;
+}
+
+.card:hover{
+transform:translateY(-12px);
+box-shadow:0 0 40px rgba(0,255,136,.18);
+border-color:var(--p);
+}
+
+#cursor{
+width:12px;
+height:12px;
+background:var(--p);
+border-radius:50%;
+position:fixed;
+pointer-events:none;
+z-index:99999;
+}
+
+#cursor2{
+width:40px;
+height:40px;
+border:1px solid var(--p);
+border-radius:50%;
+position:fixed;
+pointer-events:none;
+z-index:99998;
+transition:.15s;
+}
+
+.loader{
+position:fixed;
+inset:0;
+background:black;
+display:flex;
+align-items:center;
+justify-content:center;
+flex-direction:column;
+z-index:999999;
+}
+
+.loader h1{
+font-size:70px;
+color:var(--p);
+text-shadow:0 0 20px var(--p);
+}
+
+.bar{
+width:300px;
+height:4px;
+background:#111;
+margin-top:20px;
+overflow:hidden;
+}
+
+.fill{
+height:100%;
+width:0%;
+background:var(--p);
+animation:load 3s forwards;
+}
+
+@keyframes load{
+100%{width:100%;}
+}
+
+.hero-title{
+font-size:clamp(60px,10vw,170px);
+line-height:.9;
+font-weight:900;
+}
+
+.blur-ball{
+position:absolute;
+width:300px;
+height:300px;
+background:var(--p);
+filter:blur(140px);
+opacity:.12;
+border-radius:50%;
+}
+
+.online-dot{
+width:10px;
+height:10px;
+background:var(--p);
+border-radius:50%;
+animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+0%{box-shadow:0 0 0 0 rgba(0,255,136,.7);}
+70%{box-shadow:0 0 0 15px rgba(0,255,136,0);}
+100%{box-shadow:0 0 0 0 rgba(0,255,136,0);}
+}
+
+.window-reveal{
+opacity:0;
+transform:translateY(100px) scale(.9);
+filter:blur(20px);
+transition:1.2s cubic-bezier(.16,1,.3,1);
+}
+
+.window-reveal.active{
+opacity:1;
+transform:translateY(0) scale(1);
+filter:blur(0px);
+}
+
+.shine{
+position:relative;
+overflow:hidden;
+}
+
+.shine::before{
+content:'';
+position:absolute;
+top:0;
+left:-120%;
+width:80%;
+height:100%;
+background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);
+transform:skewX(-25deg);
+}
+
+.shine:hover::before{
+animation:shine 1.2s;
+}
+
+@keyframes shine{
+100%{left:140%;}
+}
+
+.float{
+animation:float 5s ease-in-out infinite;
+}
+
+@keyframes float{
+50%{transform:translateY(-15px);}
+}
+
+.server-box{
+background:linear-gradient(145deg,#0d1526,#08111f);
+border:1px solid rgba(255,255,255,.08);
+}
+@media(max-width:768px){
+
+.hero-title{
+font-size:70px;
+}
+
+.btn-main{
+width:100%;
+text-align:center;
+}
+
+#cursor,
+#cursor2{
+display:none;
+}
+
+.card:hover{
+transform:none;
+}
+
+section{
+padding-top:100px !important;
+padding-bottom:100px !important;
+}
+
+.glass{
+backdrop-filter:blur(8px);
+}
+
+}
+
+</style>
+
+</head>
+<body>
+
+<div id="progress"></div>
+<div class="aurora"></div>
+
+<div class="loader" id="loader">
+<h1 class="orbit">LONEX X</h1>
+<div class="bar"><div class="fill"></div></div>
+</div>
+
+<div id="cursor"></div>
+<div id="cursor2"></div>
+<div class="bg-grid"></div>
+
+<nav class="fixed top-0 w-full z-50 glass border-b border-white/10">
+<div class="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center glow">
+<i class="fa-solid fa-cube text-green-400"></i>
+</div>
+<div>
+<h1 class="orbit text-2xl">LONEX</h1>
+<p class="text-xs text-green-400 tracking-[4px]">GAMES</p>
+</div>
+</div>
+
+<button id="menuBtn" class="lg:hidden text-2xl text-green-400">
+<i class="fa-solid fa-bars"></i>
+</button>
+
+<div class="hidden lg:flex gap-10 uppercase tracking-[3px] text-sm">
+<a href="#stats" class="hover:text-green-400">Stats</a>
+<a href="#about" class="hover:text-green-400">About</a>
+<a href="#ranks" class="hover:text-green-400">Ranks</a>
+<a href="#discord" class="hover:text-green-400">Discord</a>
+</div>
+
+<div class="glass px-5 py-2 rounded-full flex items-center gap-3">
+<div class="online-dot"></div>
+<span id="onlineCount" class="text-green-400 font-bold">Loading...</span>
+</div>
+
+</div>
+<div id="mobileMenu" class="fixed top-0 right-[-100%] w-[80%] h-screen bg-black/90 backdrop-blur-2xl z-[9999] transition-all duration-500 p-10 lg:hidden">
+
+<div class="flex justify-between items-center mb-12">
+<h1 class="orbit text-2xl text-green-400">LONEX</h1>
+<button id="closeMenu" class="text-4xl">×</button>
+</div>
+
+<div class="flex flex-col gap-8 text-2xl orbit">
+<a href="#stats">STATS</a>
+<a href="#about">ABOUT</a>
+<a href="#ranks">RANKS</a>
+<a href="#discord">DISCORD</a>
+</div>
+
+</div>
+
+</nav>
+
+<section class="min-h-screen flex items-center justify-center relative overflow-hidden px-6">
+
+<div class="blur-ball top-0 left-0"></div>
+<div class="blur-ball bottom-0 right-0"></div>
+
+<div class="text-center z-10">
+
+<p class="orbit tracking-[10px] text-green-400 text-xs mb-6">
+NEXT GENERATION MINECRAFT NETWORK
+</p>
+
+<h1 class="hero-title orbit">
+ULTIMATE<br>
+<span class="text-green-400">LONEX X</span>
+</h1>
+
+<p class="max-w-2xl mx-auto text-gray-400 text-lg mt-8 leading-8">
+Professional Minecraft network with cinematic gameplay,
+custom systems and ultra premium design.
+</p>
+
+<div class="flex flex-wrap gap-5 justify-center mt-12">
+<button onclick="copyIP()" class="btn-main orbit">PLAY.LONEX.UZ</button>
+<a href="#ranks" class="btn-main orbit">VIEW RANKS</a>
+</div>
+
+<div class="mt-16 flex justify-center">
+<div class="glass px-8 py-5 rounded-3xl flex gap-6 items-center float">
+<div>
+<p class="text-gray-400 text-sm">ONLINE</p>
+<h2 id="heroOnline" class="text-4xl font-black text-green-400">0</h2>
+</div>
+<div class="w-px h-14 bg-white/10"></div>
+<div>
+<p class="text-gray-400 text-sm">VERSION</p>
+<h2 class="text-3xl font-black">1.21+</h2>
+</div>
+</div>
+</div>
+
+</div>
+
+</section>
+
+<section id="stats" class="py-32 px-6 window-reveal">
+<div class="max-w-7xl mx-auto">
+
+<div class="text-center mb-20">
+<h2 class="orbit text-5xl">SERVER <span class="text-green-400">STATS</span></h2>
+</div>
+
+<div class="grid md:grid-cols-4 gap-8">
+
+<div class="server-box p-8 rounded-3xl card shine">
+<i class="fa-solid fa-users text-4xl text-green-400 mb-6"></i>
+<p class="text-gray-400">Players</p>
+<h2 id="statsPlayers" class="text-5xl font-black mt-2">0</h2>
+</div>
+
+<div class="server-box p-8 rounded-3xl card shine">
+<i class="fa-solid fa-server text-4xl text-green-400 mb-6"></i>
+<p class="text-gray-400">TPS</p>
+<h2 class="text-5xl font-black mt-2">20</h2>
+</div>
+
+<div class="server-box p-8 rounded-3xl card shine">
+<i class="fa-solid fa-wifi text-4xl text-green-400 mb-6"></i>
+<p class="text-gray-400">Ping</p>
+<h2 class="text-5xl font-black mt-2">12ms</h2>
+</div>
+
+<div class="server-box p-8 rounded-3xl card shine">
+<i class="fa-solid fa-shield-halved text-4xl text-green-400 mb-6"></i>
+<p class="text-gray-400">Security</p>
+<h2 class="text-3xl font-black mt-2">ACTIVE</h2>
+</div>
+
+</div>
+
+</div>
+</section>
+
+<section id="about" class="relative py-40 px-6 overflow-hidden window-reveal">
+
+<div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-20 items-center">
+
+<div class="relative card">
+<div class="glass rounded-[35px] overflow-hidden shine">
+<img src="https://images.unsplash.com/photo-1635322966219-b75ed372eb01?q=80&w=1600&auto=format&fit=crop" class="w-full h-[550px] object-cover scale-110 hover:scale-100 transition duration-[2500ms]">
+<div class="absolute inset-0 bg-gradient-to-t from-black to-transparent"></div>
+<div class="absolute bottom-0 left-0 p-10">
+<h2 class="orbit text-5xl">LONEX<br><span class="text-green-400">NETWORK</span></h2>
+</div>
+</div>
+</div>
+
+<div>
+<p class="orbit text-green-400 tracking-[6px] text-xs mb-5">ABOUT SERVER</p>
+<h2 class="orbit text-6xl mb-10">THE FUTURE OF <span class="text-green-400">MINECRAFT</span></h2>
+
+<p class="text-gray-400 text-lg leading-[2] mb-10">
+LONEX GAMES bu premium Minecraft network.
+Professional gameplay, competitive systems,
+cyberpunk design va ultra optimized performance.
+</p>
+
+<div class="grid sm:grid-cols-2 gap-6">
+
+<div class="glass p-6 rounded-3xl card shine">
+<i class="fa-solid fa-microchip text-green-400 text-3xl mb-5"></i>
+<h3 class="orbit text-xl mb-3">OPTIMIZED</h3>
+<p class="text-gray-400 text-sm">Lag-free gameplay.</p>
+</div>
+
+<div class="glass p-6 rounded-3xl card shine">
+<i class="fa-solid fa-shield-halved text-green-400 text-3xl mb-5"></i>
+<h3 class="orbit text-xl mb-3">SECURITY</h3>
+<p class="text-gray-400 text-sm">Advanced AntiCheat.</p>
+</div>
+
+</div>
+
+</div>
+
+</div>
+</section>
+
+<section id="ranks" class="py-32 px-6 bg-white/[0.02] window-reveal">
+<div class="max-w-7xl mx-auto">
+
+<div class="text-center mb-24">
+<h2 class="orbit text-5xl">PREMIUM <span class="text-green-400">RANKS</span></h2>
+</div>
+
+<div class="grid lg:grid-cols-3 gap-10">
+
+<div class="glass p-10 rounded-3xl card shine">
+<h3 class="orbit text-3xl text-green-400">VIP</h3>
+<h1 class="text-6xl font-black my-8">15K</h1>
+<div class="space-y-4 text-gray-300">
+<p>✔ Fly Command</p>
+<p>✔ Colored Chat</p>
+<p>✔ VIP Prefix</p>
+</div>
+<button class="btn-main w-full mt-10 orbit">BUY</button>
+</div>
+
+<div class="glass p-10 rounded-3xl border-green-400 glow scale-105 card shine">
+<h3 class="orbit text-3xl text-green-400">ELITE</h3>
+<h1 class="text-6xl font-black my-8">50K</h1>
+<div class="space-y-4 text-gray-300">
+<p>✔ Heal + Feed</p>
+<p>✔ Cosmetics</p>
+<p>✔ Crates</p>
+</div>
+<button class="btn-main w-full mt-10 orbit">PURCHASE</button>
+</div>
+
+<div class="glass p-10 rounded-3xl card shine">
+<h3 class="orbit text-3xl text-purple-400">CREATOR</h3>
+<h1 class="text-6xl font-black my-8">FREE</h1>
+<div class="space-y-4 text-gray-300">
+<p>✔ Media Rank</p>
+<p>✔ YouTube</p>
+<p>✔ TikTok</p>
+</div>
+<button class="btn-main w-full mt-10 orbit">APPLY</button>
+</div>
+
+</div>
+
+</div>
+</section>
+
+<section id="discord" class="py-32 px-6 window-reveal">
+<div class="max-w-5xl mx-auto glass rounded-[40px] p-16 text-center relative overflow-hidden">
+
+<div class="blur-ball"></div>
+
+<h2 class="orbit text-6xl mb-6 relative z-10">
+JOIN OUR <span class="text-green-400">DISCORD</span>
+</h2>
+
+<p class="text-gray-400 max-w-2xl mx-auto mb-12 relative z-10">
+Events, updates va community uchun Discord serverimizga qo‘shiling.
+</p>
+
+<button class="btn-main orbit relative z-10">
+JOIN DISCORD
+</button>
+
+</div>
+</section>
+
+<footer class="py-10 text-center border-t border-white/10">
+<p class="text-gray-500 orbit text-xs tracking-[5px]">
+LONEX GAMES © 2026
+</p>
+</footer>
+
+<script>
+
+setTimeout(()=>{
+gsap.to("#loader",{
+opacity:0,
+duration:1,
+onComplete:()=>{
+document.getElementById("loader").style.display="none";
+}
+});
+},3200);
+
+const cursor=document.getElementById("cursor");
+const cursor2=document.getElementById("cursor2");
+
+document.addEventListener("mousemove",(e)=>{
+cursor.style.left=e.clientX+'px';
+cursor.style.top=e.clientY+'px';
+
+cursor2.style.left=e.clientX-15+'px';
+cursor2.style.top=e.clientY-15+'px';
+});
+
+function copyIP(){
+navigator.clipboard.writeText("PLAY.LONEX.UZ");
+alert("IP Nusxalandi!");
+}
+
+async function updateServer(){
+try{
+const res=await fetch('https://api.mcsrvstat.us/2/play.lonex.uz');
+const data=await res.json();
+
+const online=data.players ? data.players.online : 0;
+
+document.getElementById('onlineCount').innerText=online+' ONLINE';
+document.getElementById('heroOnline').innerText=online;
+document.getElementById('statsPlayers').innerText=online;
+}catch{
+document.getElementById('onlineCount').innerText='OFFLINE';
+}
+}
+
+updateServer();
+setInterval(updateServer,30000);
+
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000);
+
+const renderer=new THREE.WebGLRenderer({alpha:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const geometry=new THREE.BufferGeometry();
+const vertices=[];
+
+for(let i=0;i<5000;i++){
+vertices.push(
+(Math.random()-0.5)*2000,
+(Math.random()-0.5)*2000,
+(Math.random()-0.5)*2000
+);
+}
+
+geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+
+const material=new THREE.PointsMaterial({
+size:2,
+color:0x00ff88
+});
+
+const stars=new THREE.Points(geometry,material);
+scene.add(stars);
+
+camera.position.z=300;
+
+function animate(){
+requestAnimationFrame(animate);
+stars.rotation.y+=0.0007;
+stars.rotation.x+=0.0002;
+renderer.render(scene,camera);
+}
+
+animate();
+
+window.addEventListener('resize',()=>{
+camera.aspect=window.innerWidth/window.innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+const reveals=document.querySelectorAll('.window-reveal');
+
+const observer=new IntersectionObserver((entries)=>{
+entries.forEach(entry=>{
+if(entry.isIntersecting){
+entry.target.classList.add('active');
+}
+});
+},{threshold:0.15});
+
+reveals.forEach(el=>observer.observe(el));
+
+const menuBtn=document.getElementById('menuBtn');
+const mobileMenu=document.getElementById('mobileMenu');
+const closeMenu=document.getElementById('closeMenu');
+
+menuBtn.onclick=()=>{
+mobileMenu.style.right='0';
+}
+
+closeMenu.onclick=()=>{
+mobileMenu.style.right='-100%';
+}
+
+window.addEventListener('scroll',()=>{
+
+const scrollTop=document.documentElement.scrollTop;
+const height=document.documentElement.scrollHeight-document.documentElement.clientHeight;
+const progress=(scrollTop/height)*100;
+
+document.getElementById('progress').style.width=progress+'%';
+
+});
+
+document.querySelectorAll('.btn-main').forEach(btn=>{
+
+btn.addEventListener('mousemove',(e)=>{
+
+const rect=btn.getBoundingClientRect();
+
+const x=e.clientX-rect.left-rect.width/2;
+const y=e.clientY-rect.top-rect.height/2;
+
+gsap.to(btn,{
+x:x*0.2,
+y:y*0.2,
+duration:0.3
+});
+
+});
+
+btn.addEventListener('mouseleave',()=>{
+
+gsap.to(btn,{
+x:0,
+y:0,
+duration:0.3
+});
+
+});
+
+});
+
+window.addEventListener("mousemove",(e)=>{
+const x=(e.clientX/window.innerWidth)-0.5;
+const y=(e.clientY/window.innerHeight)-0.5;
+
+gsap.to(".blur-ball",{
+x:x*80,
+y:y*80,
+duration:2
+});
+});
+
+</script>
+
+</body>
+</html>
